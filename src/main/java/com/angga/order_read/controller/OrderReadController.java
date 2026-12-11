@@ -15,9 +15,11 @@ import com.angga.order_read.entity.OrderView;
 import com.angga.order_read.repository.OrderViewRepository;
 
 import io.jsonwebtoken.Claims;
+import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("/api/order-read")
+@Slf4j
 public class OrderReadController {
 
   @Autowired
@@ -25,12 +27,23 @@ public class OrderReadController {
 
   @GetMapping
   public List<OrderView> getAll(@RequestAttribute(AuthConfig.CLAIMS_ATTRIBUTE) Claims claims) {
+    String role = claims.get("role", String.class);
+    log.info("Mengambil semua order-read, role={}", role);
+    if ("admin".equalsIgnoreCase(role)) {
+      return orderViewRepository.findAllByOrderByIdAsc();
+    }
     return orderViewRepository.findByEmail(claims.get("email", String.class));
   }
 
   @GetMapping("/{id}")
   public ResponseEntity<OrderView> getById(@PathVariable("id") Long id,
       @RequestAttribute(AuthConfig.CLAIMS_ATTRIBUTE) Claims claims) {
+    log.info("Mengambil order-read dengan ID: {}", id);
+    if ("admin".equalsIgnoreCase(claims.get("role", String.class))) {
+      return orderViewRepository.findById(id)
+          .map(ResponseEntity::ok)
+          .orElseGet(() -> ResponseEntity.notFound().build());
+    }
     return orderViewRepository.findByIdAndEmail(id, claims.get("email", String.class))
         .map(ResponseEntity::ok)
         .orElseGet(() -> ResponseEntity.notFound().build());

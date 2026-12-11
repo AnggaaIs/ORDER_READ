@@ -11,15 +11,9 @@ import com.angga.order_read.entity.OrderView;
 @Repository
 public interface OrderViewRepository extends JpaRepository<OrderView, Long> {
 
-  /**
-   * order_view adalah snapshot saat order dibuat. Hanya boleh ditulis saat itu juga,
-   * tidak pernah diubah oleh perubahan produk atau pelanggan.
-   *
-   * - harga produk saat pembelian tidak boleh berubah karena harga katalog berubah
-   * - alamat tujuan saat order dibuat tidak boleh berubah karena pelanggan pindah
-   * - produk yang dihapus dari katalog tidak menghapus riwayat transaksinya
-   */
   List<OrderView> findByEmail(String email);
+
+  List<OrderView> findAllByOrderByIdAsc();
 
   Optional<OrderView> findByIdAndEmail(Long id, String email);
 }

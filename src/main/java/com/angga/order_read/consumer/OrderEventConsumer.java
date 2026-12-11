@@ -13,7 +13,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class OrderEventConsumer {
 
   @Autowired
@@ -29,6 +32,7 @@ public class OrderEventConsumer {
     try {
       OrderEvent event = objectMapper.readValue(payload, OrderEvent.class);
       String type = event.getEventType() == null ? "ORDER_CREATED" : event.getEventType();
+      log.info("Event order diterima: {} id={}", type, event.getId());
 
       switch (type) {
         case "ORDER_CREATED":
@@ -41,11 +45,11 @@ public class OrderEventConsumer {
           orderViewRepository.deleteById(event.getId());
           break;
         default:
-          System.err.println("eventType salah: " + type);
+          log.warn("eventType tidak dikenal: {}", type);
       }
-      System.out.println("Read model: " + type + " id=" + event.getId());
+      log.info("Read model diperbarui: {} id={}", type, event.getId());
     } catch (Exception e) {
-      System.err.println("Gagal: " + e.getMessage());
+      log.error("Gagal memproses event order: {}", e.getMessage());
     }
   }
 
